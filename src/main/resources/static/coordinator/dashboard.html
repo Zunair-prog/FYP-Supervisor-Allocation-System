@@ -1,0 +1,604 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coordinator Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #00000015;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+            color: #172554;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 5px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        .logout:hover {
+            background: #b91c1c;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            margin: 8px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        .available {
+            color: green;
+            font-weight: bold;
+        }
+
+        .full {
+            color: red;
+            font-weight: bold;
+        }
+
+        .feature {
+            padding: 15px;
+            background: #f1f5f9;
+            margin: 10px 0;
+            border-radius: 6px;
+        }
+
+        .message {
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2 style="color:white; margin:0;">
+        FYP Allocation System
+    </h2>
+
+    <button class="logout" id="logoutButton">
+        Logout
+    </button>
+</header>
+
+<div class="container">
+
+    <!-- Dashboard Welcome -->
+    <div class="card">
+        <h2>Coordinator Dashboard</h2>
+        <p>Welcome to the FYP Supervisor Allocation System.</p>
+    </div>
+
+    <!-- Supervisor Management -->
+    <div class="card">
+        <h2>Supervisor Management</h2>
+
+        <form id="supervisorForm">
+
+            <label>Full Name</label>
+            <input type="text" id="fullName" required>
+
+            <label>Email</label>
+            <input type="email" id="supervisorEmail" required>
+
+            <label>Password</label>
+            <input type="password" id="supervisorPassword"
+                   minlength="8" required>
+
+            <label>Department</label>
+            <input type="text" id="department" required>
+
+            <label>Specialization</label>
+            <input type="text" id="specialization">
+
+            <label>Maximum Groups</label>
+            <input type="number" id="maxGroups"
+                   min="1" value="5" required>
+
+            <br><br>
+
+            <button type="submit">
+                Create Supervisor Account
+            </button>
+
+            <p id="supervisorMessage" class="message"></p>
+
+        </form>
+    </div>
+
+    <!-- Supervisor Capacity Overview -->
+    <div class="card">
+        <h2>Supervisor Capacity Overview</h2>
+
+        <p>
+            Check each supervisor's assigned groups and remaining capacity.
+        </p>
+
+        <br>
+
+        <button type="button" id="loadCapacityButton">
+            Refresh Capacity
+        </button>
+
+        <div id="capacityList" style="margin-top:20px;">
+            Loading supervisor capacity...
+        </div>
+    </div>
+
+    <!-- FYP Group Management -->
+    <div class="card">
+        <h2>FYP Group Management</h2>
+
+        <p>
+            View all registered FYP groups and their allocation status.
+        </p>
+
+        <br>
+
+        <button type="button" id="loadGroupsButton">
+            View Groups
+        </button>
+
+        <div id="groupList" style="margin-top:20px;">
+            Groups will appear here.
+        </div>
+    </div>
+
+    <!-- Supervisor Allocation -->
+    <div class="card">
+        <h2>Supervisor Allocation</h2>
+
+        <p>
+            Assign unallocated FYP groups to available supervisors.
+        </p>
+
+        <br>
+
+        <label>Select Unallocated Group</label>
+        <select id="allocationGroup">
+            <option value="">Loading groups...</option>
+        </select>
+
+        <label>Select Supervisor</label>
+        <select id="allocationSupervisor">
+            <option value="">Loading supervisors...</option>
+        </select>
+
+        <button type="button" id="allocateButton">
+            Assign Supervisor
+        </button>
+
+        <p id="allocationMessage" class="message"></p>
+    </div>
+
+</div>
+
+<script>
+
+// LOGOUT
+document.getElementById("logoutButton")
+.addEventListener("click", async function() {
+
+    try {
+        const csrfResponse = await fetch("/api/csrf");
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch("/logout", {
+            method: "POST",
+            headers: {
+                [csrf.headerName]: csrf.token
+            }
+        });
+
+        if (response.ok || response.redirected) {
+            window.location.href = "/login.html?logout=true";
+        } else {
+            alert("Logout failed.");
+        }
+
+    } catch (error) {
+        alert("Unable to logout.");
+    }
+});
+
+// CREATE SUPERVISOR
+document.getElementById("supervisorForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("supervisorMessage");
+    message.textContent = "Creating supervisor account...";
+
+    try {
+        const csrfResponse = await fetch("/api/csrf");
+        const csrf = await csrfResponse.json();
+
+        const supervisor = {
+            fullName: document.getElementById("fullName").value,
+            email: document.getElementById("supervisorEmail").value,
+            password: document.getElementById("supervisorPassword").value,
+            department: document.getElementById("department").value,
+            specialization: document.getElementById("specialization").value,
+            maxGroups: Number(document.getElementById("maxGroups").value)
+        };
+
+        const response = await fetch("/api/coordinator/supervisors", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify(supervisor)
+        });
+
+        const result = await response.text();
+
+        if (response.ok) {
+
+            message.textContent = result;
+            message.style.color = "green";
+
+            document.getElementById("supervisorForm").reset();
+            document.getElementById("maxGroups").value = 5;
+
+            await loadSupervisorCapacity();
+            await loadAllocationOptions();
+
+        } else {
+            message.textContent = result;
+            message.style.color = "red";
+        }
+
+    } catch (error) {
+        message.textContent = "Something went wrong. Please try again.";
+        message.style.color = "red";
+        console.error(error);
+    }
+});
+
+// LOAD SUPERVISOR CAPACITY
+async function loadSupervisorCapacity() {
+
+    const container = document.getElementById("capacityList");
+    container.textContent = "Loading capacity...";
+
+    try {
+        const [supervisorResponse, groupResponse] = await Promise.all([
+            fetch("/api/coordinator/supervisors"),
+            fetch("/api/coordinator/groups")
+        ]);
+
+        if (!supervisorResponse.ok || !groupResponse.ok) {
+            container.textContent = "Unable to load capacity.";
+            return;
+        }
+
+        const supervisors = await supervisorResponse.json();
+        const groups = await groupResponse.json();
+
+        if (supervisors.length === 0) {
+            container.textContent = "No supervisors found.";
+            return;
+        }
+
+        const table = document.createElement("table");
+
+        const headerRow = document.createElement("tr");
+
+        [
+            "Supervisor",
+            "Assigned Groups",
+            "Maximum Groups",
+            "Available Capacity",
+            "Status"
+        ].forEach(title => {
+            const th = document.createElement("th");
+            th.textContent = title;
+            headerRow.appendChild(th);
+        });
+
+        table.appendChild(headerRow);
+
+        supervisors.forEach(supervisor => {
+
+            const assigned = groups.filter(group =>
+                group.status === "ALLOCATED" &&
+                (group.supervisorName || "").trim().toLowerCase() ===
+                (supervisor.fullName || "").trim().toLowerCase()
+            ).length;
+
+            const maximum = Number(supervisor.maxGroups || 0);
+            const available = Math.max(0, maximum - assigned);
+
+            const status = assigned >= maximum ? "FULL" : "AVAILABLE";
+
+            const row = document.createElement("tr");
+
+            const values = [
+                supervisor.fullName,
+                assigned,
+                maximum,
+                available,
+                status
+            ];
+
+            values.forEach((value, index) => {
+
+                const td = document.createElement("td");
+                td.textContent = value;
+
+                if (index === 4) {
+                    td.className =
+                        status === "FULL" ? "full" : "available";
+                }
+
+                row.appendChild(td);
+            });
+
+            table.appendChild(row);
+        });
+
+        container.innerHTML = "";
+        container.appendChild(table);
+
+    } catch (error) {
+        container.textContent = "Error loading supervisor capacity.";
+        console.error(error);
+    }
+}
+
+// REFRESH CAPACITY BUTTON
+document.getElementById("loadCapacityButton")
+.addEventListener("click", loadSupervisorCapacity);
+
+// LOAD ALL FYP GROUPS
+document.getElementById("loadGroupsButton")
+.addEventListener("click", async function() {
+
+    const groupList = document.getElementById("groupList");
+    groupList.textContent = "Loading groups...";
+
+    try {
+        const response = await fetch("/api/coordinator/groups");
+
+        if (!response.ok) {
+            groupList.textContent = "Unable to load groups.";
+            return;
+        }
+
+        const groups = await response.json();
+
+        if (groups.length === 0) {
+            groupList.textContent = "No FYP groups registered yet.";
+            return;
+        }
+
+        groupList.innerHTML = "";
+
+        groups.forEach(group => {
+
+            const card = document.createElement("div");
+
+            card.style.border = "1px solid #ddd";
+            card.style.padding = "15px";
+            card.style.margin = "10px 0";
+            card.style.borderRadius = "8px";
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                "Group: " + group.groupName +
+                " | Project: " + (group.projectTitle || "Not provided") +
+                " | Leader: " + group.studentName +
+                " | Status: " + group.status +
+                " | Supervisor: " + (group.supervisorName || "Not Assigned");
+
+            card.appendChild(details);
+            groupList.appendChild(card);
+        });
+
+    } catch (error) {
+        groupList.textContent = "Error loading groups.";
+    }
+});
+
+// LOAD UNALLOCATED GROUPS AND SUPERVISORS
+async function loadAllocationOptions() {
+
+    const groupSelect = document.getElementById("allocationGroup");
+    const supervisorSelect = document.getElementById("allocationSupervisor");
+
+    try {
+        const [groupResponse, supervisorResponse] = await Promise.all([
+            fetch("/api/coordinator/groups"),
+            fetch("/api/coordinator/supervisors")
+        ]);
+
+        if (!groupResponse.ok || !supervisorResponse.ok) {
+            throw new Error("Unable to load allocation options.");
+        }
+
+        const groups = await groupResponse.json();
+        const supervisors = await supervisorResponse.json();
+
+        groupSelect.innerHTML = '<option value="">Select Group</option>';
+
+        groups.filter(group => group.status === "UNALLOCATED")
+        .forEach(group => {
+
+            const option = document.createElement("option");
+            option.value = group.groupId;
+            option.textContent =
+                group.groupName + " - " + group.projectTitle;
+
+            groupSelect.appendChild(option);
+        });
+
+        if (groupSelect.options.length === 1) {
+            groupSelect.innerHTML =
+                '<option value="">No unallocated groups</option>';
+        }
+
+        supervisorSelect.innerHTML =
+            '<option value="">Select Supervisor</option>';
+
+        supervisors.forEach(supervisor => {
+
+            const assigned = groups.filter(group =>
+                group.status === "ALLOCATED" &&
+                (group.supervisorName || "").trim().toLowerCase() ===
+                (supervisor.fullName || "").trim().toLowerCase()
+            ).length;
+
+            const maximum = Number(supervisor.maxGroups || 0);
+            const available = Math.max(0, maximum - assigned);
+
+            const option = document.createElement("option");
+            option.value = supervisor.supervisorId;
+
+            option.textContent =
+                supervisor.fullName +
+                " (Assigned: " + assigned +
+                "/" + maximum +
+                ", Available: " + available + ")";
+
+            if (available <= 0) {
+                option.disabled = true;
+            }
+
+            supervisorSelect.appendChild(option);
+        });
+
+    } catch (error) {
+        document.getElementById("allocationMessage").textContent =
+            "Unable to load allocation options.";
+
+        console.error(error);
+    }
+}
+
+// MANUAL SUPERVISOR ALLOCATION
+document.getElementById("allocateButton")
+.addEventListener("click", async function() {
+
+    const groupId = document.getElementById("allocationGroup").value;
+    const supervisorId = document.getElementById("allocationSupervisor").value;
+    const message = document.getElementById("allocationMessage");
+
+    if (!groupId || !supervisorId) {
+        message.textContent = "Please select both group and supervisor.";
+        message.style.color = "red";
+        return;
+    }
+
+    try {
+        const csrfResponse = await fetch("/api/csrf");
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch("/api/coordinator/allocate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify({
+                groupId: Number(groupId),
+                supervisorId: Number(supervisorId)
+            })
+        });
+
+        const result = await response.text();
+
+        message.textContent = result;
+        message.style.color = response.ok ? "green" : "red";
+
+        if (response.ok) {
+            await loadAllocationOptions();
+            await loadSupervisorCapacity();
+        }
+
+    } catch (error) {
+        message.textContent = "Allocation failed. Please try again.";
+        message.style.color = "red";
+    }
+});
+
+// LOAD DATA WHEN DASHBOARD OPENS
+loadAllocationOptions();
+loadSupervisorCapacity();
+
+</script>
+
+</body>
+</html>

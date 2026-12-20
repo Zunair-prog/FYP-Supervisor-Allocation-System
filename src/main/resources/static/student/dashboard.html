@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | FYP Allocation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            margin-bottom: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1, h2 {
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            color: #2563eb;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button, .logout {
+            display: inline-block;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        #message, #groupMessage, #preferenceMessage {
+            margin-top: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2 style="color:white;margin:0;">FYP Allocation System</h2>
+
+    <button class="logout" id="logoutButton" type="button">
+        Logout
+    </button>
+</header>
+
+<div class="container">
+
+    <h1>Student Dashboard</h1>
+
+    <p style="margin-bottom:25px;color:#64748b;">
+        Manage your academic information and FYP requests.
+    </p>
+
+    <!-- Student Profile -->
+    <div class="card">
+
+        <h2>Student Profile</h2>
+
+        <form id="profileForm">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Full Name</label>
+                    <input type="text" id="fullName" readonly>
+                </div>
+
+                <div>
+                    <label>Email</label>
+                    <input type="email" id="email" readonly>
+                </div>
+
+                <div>
+                    <label>Roll Number</label>
+                    <input type="text" id="rollNumber"
+                           placeholder="12345678-123"
+                           pattern="[0-9]{8}-[0-9]{3}"
+                           maxlength="12"
+                           title="Enter roll number in 12345678-123 format"
+                           required>
+                </div>
+
+                <div>
+                    <label>Department</label>
+                    <input type="text" id="department"
+                           placeholder="Software Engineering"
+                           pattern="[A-Za-z]+( [A-Za-z]+)*"
+                           title="Department must contain English letters and spaces only"
+                           required>
+                </div>
+
+                <div>
+                    <label>Semester</label>
+
+                    <select id="semester" required>
+                        <option value="">Select Semester</option>
+                       
+<option value="6">6th Semester</option>
+<option value="7">7th Semester</option>
+<option value="8">8th Semester</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Phone Number</label>
+
+                    <input type="text" id="phoneNumber"
+                           placeholder="03001234567"
+                           pattern="[0-9]{11}"
+                           minlength="11"
+                           maxlength="11"
+                           inputmode="numeric"
+                           title="Enter exactly 11 digits"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit">Save Profile</button>
+
+            <p id="message"></p>
+
+        </form>
+
+    </div>
+
+    <!-- FYP Group Registration -->
+    <div class="card">
+
+        <h2>FYP Group Registration</h2>
+
+        <form id="groupForm">
+
+            <label>Group Name</label>
+
+            <input type="text" id="groupName"
+                   placeholder="Enter group name" required>
+
+            <label>Project Title</label>
+
+            <input type="text" id="projectTitle"
+                   placeholder="Enter project title">
+
+            <label>Member Emails</label>
+
+            <textarea id="memberEmails"
+                      placeholder="Enter other student emails separated by commas"></textarea>
+
+            <small>
+                Enter registered student emails.
+                Do not include your own email.
+            </small>
+
+            <br><br>
+
+            <button type="submit">Create FYP Group</button>
+
+            <p id="groupMessage"></p>
+
+        </form>
+
+        <hr style="margin:20px 0;">
+
+        <h3>My FYP Groups</h3>
+
+        <div id="myGroups">Loading groups...</div>
+
+    </div>
+
+    <!-- Supervisor Preferences -->
+    <div class="card">
+
+        <h2>Supervisor Preferences</h2>
+
+        <p>Select supervisors in your preferred order.</p>
+
+        <div id="supervisorList">
+            Loading supervisors...
+        </div>
+
+        <button type="button" id="savePreferences">
+            Save Preferences
+        </button>
+
+        <p id="preferenceMessage"></p>
+
+        <hr style="margin:20px 0;">
+
+        <h3>My Submitted Preferences</h3>
+
+        <div id="myPreferences">
+            Loading preferences...
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// ==========================================
+// LOAD STUDENT PROFILE
+// ==========================================
+
+async function loadProfile() {
+
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch("/api/student/profile");
+
+        if (!response.ok) {
+            throw new Error("Unable to load profile.");
+        }
+
+        if (response.status === 204) {
+            return;
+        }
+
+        const profile = await response.json();
+
+        document.getElementById("fullName").value =
+            profile.fullName || "";
+
+        document.getElementById("email").value =
+            profile.email || "";
+
+        document.getElementById("rollNumber").value =
+            profile.rollNumber || "";
+
+        document.getElementById("department").value =
+            profile.department || "";
+
+        document.getElementById("semester").value =
+            profile.semester || "";
+
+        document.getElementById("phoneNumber").value =
+            profile.phoneNumber || "";
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.style.color = "red";
+
+    }
+}
+
+
+// ==========================================
+// SAVE STUDENT PROFILE
+// ==========================================
+
+document.getElementById("profileForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById("profileForm");
+    const message = document.getElementById("message");
+
+    const rollNumber =
+        document.getElementById("rollNumber").value.trim();
+
+    const department =
+        document.getElementById("department").value.trim();
+
+    const semesterValue =
+        document.getElementById("semester").value;
+
+    const semester = Number(semesterValue);
+
+    const phoneNumber =
+        document.getElementById("phoneNumber").value.trim();
+
+    const rollPattern = /^[0-9]{8}-[0-9]{3}$/;
+    const departmentPattern = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+    const phonePattern = /^[0-9]{11}$/;
+
+    // Never leave an old success message visible.
+    message.textContent = "";
+    message.style.color = "red";
+
+    if (!rollPattern.test(rollNumber)) {
+        message.textContent =
+            "Error: Roll Number must follow 12345678-123 format.";
+        return;
+    }
+
+    if (!departmentPattern.test(department)) {
+        message.textContent =
+            "Error: Department must contain English letters and spaces only.";
+        return;
+    }
+
+    if (!["6", "7", "8"].includes(semesterValue)) {
+        message.textContent =
+            "Error: Select semester 6, 7 or 8.";
+        return;
+    }
+
+    if (!phonePattern.test(phoneNumber)) {
+        message.textContent =
+            "Error: Phone Number must contain exactly 11 digits.";
+        return;
+    }
+
+    const saveButton = form.querySelector('button[type="submit"]');
+
+    try {
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        const csrfResponse = await fetch("/api/csrf");
+
+        if (!csrfResponse.ok) {
+            throw new Error("Unable to obtain security token.");
+        }
+
+        const csrf = await csrfResponse.json();
+
+        const data = {
+            rollNumber: rollNumber,
+            department: department,
+            semester: semester,
+            phoneNumber: phoneNumber
+        };
+
+        const response = await fetch("/api/student/profile", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token
+            },
+            body: JSON.stringify(data)
+        });
+
+        const resultText = await response.text();
+
+        if (!response.ok) {
+            throw new Error(resultText || "Profile could not be saved.");
+        }
+
+        message.textContent = "Profile saved successfully!";
+        message.style.color = "green";
+
+    } catch (error) {
+        message.textContent = error.message || "Unable to save profile.";
+        message.style.color = "red";
+
+    } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save Profile";
+    }
+
+});
+
+// Clear stale messages whenever a profile field is edited.
+["rollNumber", "department", "semester", "phoneNumber"].forEach(id => {
+    const field = document.getElementById(id);
+
+    field.addEventListener("input", clearProfileMessage);
+    field.addEventListener("change", clearProfileMessage);
+});
+
+function clearProfileMessage() {
+    const message = document.getElementById("message");
+    message.textContent = "";
+}
+
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+document.getElementById("logoutButton")
+.addEventListener("click", async function() {
+
+    try {
+
+        const csrfResponse = await fetch("/api/csrf");
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch("/logout", {
+
+            method: "POST",
+
+            headers: {
+                [csrf.headerName]: csrf.token
+            }
+
+        });
+
+        if (response.ok || response.redirected) {
+
+            window.location.href = "/login.html?logout=true";
+
+        } else {
+
+            alert("Logout failed. Please try again.");
+
+        }
+
+    } catch (error) {
+
+        alert("Unable to logout. Please try again.");
+
+    }
+
+});
+
+
+// ==========================================
+// CREATE FYP GROUP
+// ==========================================
+
+document.getElementById("groupForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = document.getElementById("groupMessage");
+
+    message.textContent = "Creating group...";
+
+    const memberEmails = document.getElementById("memberEmails")
+        .value.split(",")
+        .map(email => email.trim())
+        .filter(email => email !== "");
+
+    try {
+
+        const csrfResponse = await fetch("/api/csrf");
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch("/api/student/groups", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token
+            },
+
+            body: JSON.stringify({
+
+                groupName: document.getElementById("groupName").value,
+
+                projectTitle: document.getElementById("projectTitle").value,
+
+                memberEmails: memberEmails
+
+            })
+
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            throw new Error(result);
+        }
+
+        message.textContent = "FYP Group created successfully!";
+        message.style.color = "green";
+
+        document.getElementById("groupForm").reset();
+
+        await loadMyGroups();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+        message.style.color = "red";
+
+        console.error(error);
+
+    }
+
+});
+
+
+// ==========================================
+// LOAD MY FYP GROUPS
+// ==========================================
+
+async function loadMyGroups() {
+
+    const container = document.getElementById("myGroups");
+
+    const emailElement = document.getElementById("email");
+
+    const currentEmail =
+        emailElement?.value?.trim().toLowerCase() || "";
+
+    try {
+
+        const response = await fetch("/api/student/groups");
+
+        if (!response.ok) {
+
+            container.textContent = "Unable to load groups.";
+
+            return;
+
+        }
+
+        const groups = await response.json();
+
+        if (!groups || groups.length === 0) {
+
+            container.textContent = "No FYP group registered yet.";
+
+            return;
+
+        }
+
+        container.innerHTML = "";
+
+        for (const group of groups) {
+
+            const card = document.createElement("div");
+
+            card.style.border = "1px solid #cbd5e1";
+            card.style.padding = "18px";
+            card.style.margin = "15px 0";
+            card.style.borderRadius = "10px";
+            card.style.background = "#f8fafc";
+
+            const heading = document.createElement("h3");
+            heading.textContent = group.groupName;
+
+            const title = document.createElement("p");
+
+            title.textContent = "Project: " +
+                (group.projectTitle || "Not provided");
+
+            const status = document.createElement("p");
+
+            status.textContent = "Allocation Status: " +
+                group.status;
+
+            const supervisor = document.createElement("p");
+
+            supervisor.textContent = "Assigned Supervisor: " +
+                (group.supervisorName || "Not Assigned");
+
+            const department = document.createElement("p");
+
+            department.textContent = "Supervisor Department: " +
+                (group.supervisorDepartment || "Not Assigned");
+
+            const membersHeading = document.createElement("strong");
+
+            membersHeading.textContent = "Members:";
+
+            const members = document.createElement("ul");
+
+            (group.members || []).forEach(member => {
+
+                const item = document.createElement("li");
+
+                item.textContent =
+                    member.fullName +
+                    " (" + member.email + ")" +
+                    (member.leader ? " - Leader" : "");
+
+                members.appendChild(item);
+
+            });
+
+            card.append(
+                heading,
+                title,
+                status,
+                supervisor,
+                department,
+                membersHeading,
+                members
+            );
+
+
+            // PROPOSAL UPLOAD - GROUP LEADER ONLY
+
+            const isLeader = (group.members || []).some(member =>
+
+                member.leader &&
+                member.email?.toLowerCase() === currentEmail
+
+            );
+
+            if (isLeader) {
+
+                const proposalSection = document.createElement("div");
+
+                proposalSection.style.marginTop = "20px";
+
+                const proposalHeading = document.createElement("h3");
+
+                proposalHeading.textContent = "FYP Proposal";
+
+                const proposalStatus = document.createElement("p");
+
+                proposalStatus.textContent =
+                    "Checking proposal status...";
+
+                proposalSection.append(
+                    proposalHeading,
+                    proposalStatus
+                );
+
+                card.appendChild(proposalSection);
+
+                try {
+
+                    const statusResponse = await fetch(
+                        "/api/student/proposal/status"
+                    );
+
+                    if (!statusResponse.ok) {
+
+                        throw new Error(
+                            "Unable to check proposal status."
+                        );
+
+                    }
+
+                    const proposal = await statusResponse.json();
+
+                    if (proposal.uploaded) {
+
+                        proposalStatus.textContent =
+                            "Already uploaded: " + proposal.fileName;
+
+                        proposalStatus.style.color = "green";
+
+                    } else {
+
+                        proposalStatus.textContent =
+                            "No proposal uploaded yet.";
+
+                        const fileInput = document.createElement("input");
+
+                        fileInput.type = "file";
+                        fileInput.accept = ".pdf,.docx";
+
+                        const uploadButton =
+                            document.createElement("button");
+
+                        uploadButton.type = "button";
+
+                        uploadButton.textContent = "Upload Proposal";
+
+                        uploadButton.style.marginLeft = "10px";
+
+                        uploadButton.addEventListener(
+                            "click",
+                            async function() {
+
+                                const file = fileInput.files[0];
+
+                                if (!file) {
+
+                                    proposalStatus.textContent =
+                                        "Please select a PDF or DOCX file.";
+
+                                    proposalStatus.style.color = "red";
+
+                                    return;
+
+                                }
+
+                                if (!/\.(pdf|docx)$/i.test(file.name)) {
+
+                                    proposalStatus.textContent =
+                                        "Only PDF and DOCX files are allowed.";
+
+                                    proposalStatus.style.color = "red";
+
+                                    return;
+
+                                }
+
+                                if (file.size > 10 * 1024 * 1024) {
+
+                                    proposalStatus.textContent =
+                                        "File must not exceed 10 MB.";
+
+                                    proposalStatus.style.color = "red";
+
+                                    return;
+
+                                }
+
+                                const formData = new FormData();
+
+                                formData.append("file", file);
+
+                                try {
+
+                                    uploadButton.disabled = true;
+
+                                    uploadButton.textContent =
+                                        "Uploading...";
+
+                                    proposalStatus.textContent =
+                                        "Uploading proposal...";
+
+                                    const csrfResponse =
+                                        await fetch("/api/csrf");
+
+                                    const csrf = await csrfResponse.json();
+
+                                    const uploadResponse = await fetch(
+                                        "/api/student/proposal/upload",
+                                        {
+                                            method: "POST",
+
+                                            headers: {
+                                                [csrf.headerName]: csrf.token
+                                            },
+
+                                            body: formData
+                                        }
+                                    );
+
+                                    const result =
+                                        await uploadResponse.text();
+
+                                    if (!uploadResponse.ok) {
+
+                                        throw new Error(result);
+
+                                    }
+
+                                    proposalStatus.textContent =
+                                        "Proposal uploaded successfully!";
+
+                                    proposalStatus.style.color = "green";
+
+                                    fileInput.disabled = true;
+
+                                    uploadButton.disabled = true;
+
+                                    await loadMyGroups();
+
+                                } catch (error) {
+
+                                    proposalStatus.textContent =
+                                        error.message;
+
+                                    proposalStatus.style.color = "red";
+
+                                    uploadButton.disabled = false;
+
+                                    uploadButton.textContent =
+                                        "Upload Proposal";
+
+                                }
+
+                            }
+                        );
+
+                        proposalSection.append(
+                            fileInput,
+                            uploadButton
+                        );
+
+                    }
+
+                } catch (error) {
+
+                    proposalStatus.textContent = error.message;
+
+                    proposalStatus.style.color = "red";
+
+                    console.error(error);
+
+                }
+
+            }
+
+            container.appendChild(card);
+
+        }
+
+    } catch (error) {
+
+        container.textContent = "Server connection error.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// ==========================================
+// LOAD AVAILABLE SUPERVISORS
+// ==========================================
+
+async function loadSupervisors() {
+
+    const container = document.getElementById("supervisorList");
+
+    try {
+
+        const response = await fetch("/api/student/supervisors");
+
+        if (!response.ok) {
+
+            container.textContent = "Unable to load supervisors.";
+
+            return;
+
+        }
+
+        const supervisors = await response.json();
+
+        if (supervisors.length === 0) {
+
+            container.textContent = "No supervisors registered yet.";
+
+            return;
+
+        }
+
+        container.innerHTML = "";
+
+        supervisors.forEach(supervisor => {
+
+            const div = document.createElement("div");
+
+            const label = document.createElement("label");
+
+            label.textContent =
+                supervisor.fullName + " - " +
+                (supervisor.department || "Department not provided") +
+                " | " +
+                (supervisor.specialization || "No specialization");
+
+            const select = document.createElement("select");
+
+            select.className = "supervisor-rank";
+
+            select.dataset.id = supervisor.supervisorId;
+
+            const defaultOption = document.createElement("option");
+
+            defaultOption.value = "";
+
+            defaultOption.textContent = "Not selected";
+
+            select.appendChild(defaultOption);
+
+            for (let i = 1; i <= supervisors.length; i++) {
+
+                const option = document.createElement("option");
+
+                option.value = i;
+
+                option.textContent = "Preference " + i;
+
+                select.appendChild(option);
+
+            }
+
+            div.append(label, select);
+
+            container.appendChild(div);
+
+        });
+
+        loadMyPreferences();
+
+    } catch (error) {
+
+        container.textContent = "Server connection error.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// ==========================================
+// SAVE RANKED SUPERVISOR PREFERENCES
+// ==========================================
+
+document.getElementById("savePreferences")
+.addEventListener("click", async function() {
+
+    const message =
+        document.getElementById("preferenceMessage");
+
+    const selections = Array.from(
+        document.querySelectorAll(".supervisor-rank")
+    );
+
+    const selected = selections
+
+        .filter(select => select.value !== "")
+
+        .sort((a, b) =>
+            Number(a.value) - Number(b.value)
+        );
+
+    const ranks = selected.map(select =>
+        Number(select.value)
+    );
+
+    if (new Set(ranks).size !== ranks.length) {
+
+        message.textContent =
+            "Each supervisor must have a different rank.";
+
+        message.style.color = "red";
+
+        return;
+
+    }
+
+    if (selected.length === 0) {
+
+        message.textContent =
+            "Please select at least one supervisor.";
+
+        message.style.color = "red";
+
+        return;
+
+    }
+
+    try {
+
+        const csrfResponse = await fetch("/api/csrf");
+
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch("/api/student/preferences", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token
+            },
+
+            body: JSON.stringify({
+
+                supervisorIds: selected.map(select =>
+                    Number(select.dataset.id)
+                )
+
+            })
+
+        });
+
+        const result = await response.text();
+
+        if (!response.ok) {
+            throw new Error(result);
+        }
+
+        message.textContent = result;
+
+        message.style.color = "green";
+
+        await loadMyPreferences();
+
+    } catch (error) {
+
+        message.textContent = error.message;
+
+        message.style.color = "red";
+
+        console.error(error);
+
+    }
+
+});
+
+
+// ==========================================
+// LOAD PREVIOUSLY SAVED PREFERENCES
+// ==========================================
+
+async function loadMyPreferences() {
+
+    const container =
+        document.getElementById("myPreferences");
+
+    try {
+
+        const response = await fetch("/api/student/preferences");
+
+        if (!response.ok) {
+
+            container.textContent =
+                "No preferences submitted yet.";
+
+            return;
+
+        }
+
+        const preferences = await response.json();
+
+        if (preferences.length === 0) {
+
+            container.textContent =
+                "No preferences submitted yet.";
+
+            return;
+
+        }
+
+        container.innerHTML = "";
+
+        preferences.forEach(preference => {
+
+            const p = document.createElement("p");
+
+            p.textContent =
+                preference.preferenceRank +
+                ". " +
+                preference.supervisorName;
+
+            container.appendChild(p);
+
+        });
+
+    } catch (error) {
+
+        container.textContent =
+            "Unable to load preferences.";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// ==========================================
+// INITIALIZE DASHBOARD
+// ==========================================
+
+async function initializeDashboard() {
+
+    await loadProfile();
+
+    await loadMyGroups();
+
+    await loadSupervisors();
+
+}
+
+initializeDashboard();
+
+</script>
+
+</body>
+</html>

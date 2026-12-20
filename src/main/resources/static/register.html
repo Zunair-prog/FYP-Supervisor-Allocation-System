@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | FYP Allocation</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(120deg, #eff6ff, #dbeafe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 35px;
+            width: 350px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #172554;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            box-sizing: border-box;
+            border-radius: 7px;
+        }
+
+        input {
+            border: 1px solid #cbd5e1;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Student Registration</h2>
+
+    <form id="registerForm">
+
+        <input
+            type="text"
+            id="fullName"
+            placeholder="Full Name"
+            pattern="[A-Za-z]+([ '-][A-Za-z]+)*"
+            title="Use letters only. Example: Muhammad Ali"
+            required>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Email Address"
+            required>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password (minimum 8 characters)"
+            minlength="8"
+            required>
+
+        <button type="submit">Create Account</button>
+
+        <p id="message"></p>
+
+    </form>
+
+    <p style="text-align:center">
+        Already registered?
+        <a href="login.html">Login here</a>
+    </p>
+
+</div>
+
+<script>
+document.getElementById("registerForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const namePattern = /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
+    const emailPattern = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+    if (!namePattern.test(fullName)) {
+        message.textContent = "Invalid name. Use letters only.";
+        message.style.color = "red";
+        return;
+    }
+
+    if (!emailPattern.test(email)) {
+        message.textContent = "Enter a valid email, e.g. ali@gmail.com";
+        message.style.color = "red";
+        return;
+    }
+
+    if (password.length < 8) {
+        message.textContent = "Password must contain at least 8 characters.";
+        message.style.color = "red";
+        return;
+    }
+
+    const data = {
+        fullName: fullName,
+        email: email,
+        password: password
+    };
+
+    try {
+        const response = await fetch("/api/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.text();
+
+        message.textContent = result;
+        message.style.color = response.ok ? "green" : "red";
+
+        if (response.ok) {
+            form.reset();
+        }
+
+    } catch (error) {
+        message.textContent = "Unable to connect to server.";
+        message.style.color = "red";
+    }
+});
+</script>
+
+</body>
+</html>

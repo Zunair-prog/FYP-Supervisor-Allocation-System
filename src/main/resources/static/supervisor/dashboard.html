@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor Dashboard | FYP Allocation</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263238;
+        }
+
+        header {
+            background: #183b56;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        button {
+            background: #1976d2;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 8px 0 0;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .logout {
+            background: #e53935;
+            margin: 0;
+        }
+
+        .accept {
+            background: #2e7d32;
+        }
+
+        .reject {
+            background: #e53935;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .card h2 {
+            margin-bottom: 18px;
+            color: #183b56;
+        }
+
+        .info {
+            color: #607d8b;
+            line-height: 1.8;
+        }
+
+        #requestList {
+            color: #607d8b;
+            padding: 10px 0;
+        }
+
+        .request-card {
+            padding: 18px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .request-card p {
+            line-height: 1.8;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>FYP Supervisor Allocation System</h2>
+    <button class="logout" id="logoutButton">Logout</button>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Supervisor Dashboard</h1>
+        <p>Manage your FYP supervision requests.</p>
+    </div>
+
+    <div class="card">
+        <h2>My Profile</h2>
+        <div class="info" id="supervisorProfile">
+            Supervisor account logged in successfully.
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Supervision Requests</h2>
+        <div id="requestList">
+            Loading requests...
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>My Group Capacity</h2>
+        <div class="info" id="capacity">
+            Capacity information will be displayed here.
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+// Load supervisor requests
+async function loadRequests() {
+
+    const requestList = document.getElementById("requestList");
+
+    try {
+
+        const response = await fetch("/api/supervisor/requests");
+
+        if (!response.ok) {
+            requestList.textContent = "Unable to load requests.";
+            return;
+        }
+
+        const requests = await response.json();
+
+        if (requests.length === 0) {
+            requestList.textContent =
+                "No FYP groups have selected you yet.";
+            return;
+        }
+
+        requestList.innerHTML = "";
+
+        requests.forEach(request => {
+
+            const card = document.createElement("div");
+            card.className = "request-card";
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                "Group: " + request.groupName +
+                " | Project: " + (request.projectTitle || "Not provided") +
+                " | Leader: " + request.studentName +
+                " | Preference Rank: " + request.preferenceRank +
+                " | Status: " + request.status;
+
+            card.appendChild(details);
+
+            // Show buttons only for the currently pending request
+            if (request.status === "PENDING") {
+
+                const acceptButton = document.createElement("button");
+                acceptButton.textContent = "Accept";
+                acceptButton.className = "accept";
+
+                acceptButton.onclick = () =>
+                    makeDecision(request.groupId, "ACCEPT");
+
+                const rejectButton = document.createElement("button");
+                rejectButton.textContent = "Reject";
+                rejectButton.className = "reject";
+
+                rejectButton.onclick = () =>
+                    makeDecision(request.groupId, "REJECT");
+
+                card.appendChild(acceptButton);
+                card.appendChild(rejectButton);
+            }
+
+            requestList.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        requestList.textContent = "Error loading requests.";
+
+    }
+}
+
+
+// Accept or reject request
+async function makeDecision(groupId, decision) {
+
+    if (!confirm("Are you sure you want to " + decision + " this request?")) {
+        return;
+    }
+
+    try {
+
+        const csrfResponse = await fetch("/api/csrf");
+        const csrf = await csrfResponse.json();
+
+        const response = await fetch("/api/supervisor/decision", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                [csrf.headerName]: csrf.token
+            },
+
+            body: JSON.stringify({
+                groupId: groupId,
+                decision: decision
+            })
+
+        });
+
+        const message = await response.text();
+
+        alert(message);
+
+        if (response.ok) {
+            await loadRequests();
+        }
+
+    } catch (error) {
+
+        alert("Something went wrong. Please try again.");
+
+    }
+
+}
+
+
+// Logout
+document.getElementById("logoutButton").addEventListener("click", async function() {
+
+    const response = await fetch("/api/csrf");
+    const csrf = await response.json();
+
+    await fetch("/logout", {
+
+        method: "POST",
+
+        headers: {
+            [csrf.headerName]: csrf.token
+        }
+
+    });
+
+    window.location.href = "/login.html?logout=true";
+
+});
+
+
+// Initial loading
+loadRequests();
+
+</script>
+
+</body>
+</html>

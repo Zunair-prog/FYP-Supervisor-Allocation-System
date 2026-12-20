@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FYP Supervisor Allocation System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #f5f9ff;
+            color: #172554;
+        }
+
+        /* NAVBAR */
+        nav {
+            height: 90px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7.5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #334155;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #2563eb;
+        }
+
+        .btn {
+            background: #2563eb;
+            color: white !important;
+            padding: 17px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            min-height: 650px;
+            padding: 100px 7.5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+            background: linear-gradient(120deg, #eff6ff, #ffffff);
+        }
+
+        .hero-content {
+            max-width: 850px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 13px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .hero h1 {
+            font-size: 65px;
+            line-height: 1.3;
+            margin-bottom: 35px;
+        }
+
+        .highlight {
+            color: #2563eb;
+        }
+
+        .hero p {
+            font-size: 21px;
+            line-height: 1.9;
+            color: #64748b;
+            margin-bottom: 40px;
+        }
+
+        /* OVERVIEW CARD */
+        .overview {
+            width: 480px;
+            background: white;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(37,99,235,0.08);
+        }
+
+        .overview h2 {
+            font-size: 27px;
+            margin-bottom: 30px;
+        }
+
+        .role-card {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 18px;
+        }
+
+        .role-card h3 {
+            font-size: 27px;
+            color: #2563eb;
+            margin-bottom: 7px;
+        }
+
+        .role-card p {
+            font-size: 17px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        /* FEATURES */
+        .section {
+            padding: 90px 7.5%;
+            text-align: center;
+        }
+
+        .section h2 {
+            font-size: 38px;
+            margin-bottom: 20px;
+        }
+
+        .section-description {
+            color: #64748b;
+            font-size: 18px;
+            margin-bottom: 50px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+        }
+
+        .feature-card h3 {
+            color: #2563eb;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            line-height: 1.7;
+        }
+
+        /* USER ROLES */
+        .roles {
+            background: #eff6ff;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+                padding: 70px 6%;
+            }
+
+            .hero h1 {
+                font-size: 45px;
+            }
+
+            .overview {
+                width: 100%;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 20px 5%;
+                height: auto;
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">FYP Allocation</div>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#roles">User Roles</a>
+            <a href="#roles" class="btn">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                FINAL YEAR PROJECT MANAGEMENT
+            </div>
+
+            <h1>
+                Smart FYP
+                <span class="highlight">Supervisor</span>
+                Allocation System
+            </h1>
+
+            <p>
+                A centralized platform designed to simplify Final Year
+                Project supervision, manage student requests, organize
+                supervisor preferences and make the allocation process
+                more efficient.
+            </p>
+
+            <a href="#features" class="btn">
+                Explore the System →
+            </a>
+
+        </div>
+
+        <div class="overview">
+
+            <h2>System Overview</h2>
+
+            <div class="role-card">
+                <h3>Students</h3>
+                <p>Submit project requests and supervisor preferences.</p>
+            </div>
+
+            <div class="role-card">
+                <h3>Supervisors</h3>
+                <p>Review and respond to project requests.</p>
+            </div>
+
+            <div class="role-card">
+                <h3>Coordinator</h3>
+                <p>Manage supervisor capacity and allocation.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+
+        <h2>System Features</h2>
+
+        <p class="section-description">
+            Everything needed to manage the FYP supervisor allocation process.
+        </p>
+
+        <div class="features">
+
+            <div class="feature-card">
+                <h3>Project Submission</h3>
+                <p>
+                    Students can submit their final year project
+                    information through the system.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Supervisor Selection</h3>
+                <p>
+                    Students can provide their preferred supervisors
+                    for project supervision.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Smart Allocation</h3>
+                <p>
+                    The coordinator can manage and allocate supervisors
+                    according to project requirements and capacity.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- USER ROLES -->
+    <section class="section roles" id="roles">
+
+        <h2>Who Can Use the System?</h2>
+
+        <p class="section-description">
+            Different users have different responsibilities.
+        </p>
+
+        <div class="features">
+
+            <div class="feature-card">
+                <h3>Student</h3>
+                <p>
+                    Submit project details, select preferences
+                    and check allocation status.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Supervisor</h3>
+                <p>
+                    Review project requests and manage
+                    assigned students.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <h3>Admin / Coordinator</h3>
+                <p>
+                    Manage users, supervisors, projects
+                    and final allocations.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 FYP Supervisor Allocation System | Final Year Project</p>
+    </footer>
+
+</body>
+</html>
